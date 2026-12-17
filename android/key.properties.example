@@ -1,0 +1,5 @@
+# Sao chép file này thành key.properties (đã được .gitignore) rồi điền thông tin keystore.
+storePassword=<mat-khau-keystore>
+keyPassword=<mat-khau-key>
+keyAlias=hoctienganh
+storeFile=C:/duong/dan/hoctienganh-release.jks

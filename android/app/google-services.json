@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "940724559736",
+    "project_id": "hoctienganh-nhom9",
+    "storage_bucket": "hoctienganh-nhom9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:940724559736:android:cf0953950dacb5423a728d",
+        "android_client_info": {
+          "package_name": "vn.edu.huit.nhom9.hoctienganh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWbkGfk7MSfn9EK1WLspRTUyb71rNSVIs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
