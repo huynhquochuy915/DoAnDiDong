@@ -17,10 +17,10 @@ Firebase để dùng trên nhiều thiết bị. Chạy trên **Android và iPho
 | Nhóm | Chức năng |
 |---|---|
 | Đầu vào | Bài kiểm tra đầu vào 12 câu (ngữ pháp, từ vựng, đọc, nghe) xếp trình độ A1/A2 khi mở app lần đầu; dừng sớm nếu phần A1 còn khó; mở khóa lộ trình từ bài phù hợp |
-| Học | 30 bài, 240 câu hỏi, 5 dạng bài tập (trắc nghiệm, ghép từ, nghe – gõ lại, sắp xếp câu, điền chỗ trống); XP; tim hồi theo thời gian thật; chuỗi ngày học |
-| Từ vựng | Sổ từ vựng (flashcard) 4 mức nhớ, lịch ôn theo thời gian; từ làm sai tự động vào sổ |
-| Nói | Luyện phát âm có chấm điểm, bảng phiên âm IPA, hội thoại với AI (Pollinations / Gemini / Groq); câu trả lời soạn sẵn khi AI ngoại tuyến được gắn nhãn rõ ràng |
-| Kiểm tra | Bài kiểm tra cuối khóa, lịch sử và thống kê kỹ năng |
+| Học | 45 bài (360 câu hỏi), chia thành 3 lộ trình mục tiêu × 25 bài (Du lịch / Công việc / Học tập), 5 dạng bài tập (trắc nghiệm, ghép từ, nghe – gõ lại, sắp xếp câu, điền chỗ trống); Học vượt (Jump Ahead); XP & `XpGuard` chống cày điểm; tim hồi 4 giờ/tim; chuỗi ngày học |
+| Từ vựng | Sổ từ vựng (flashcard) 4 mức nhớ (Leitner), lịch ôn theo thời gian; từ làm sai tự động vào sổ |
+| Nói | Luyện phát âm 18 câu (A1/A2/B1) chấm điểm ngưỡng 80%, bảng phiên âm 39 âm IPA (15 nguyên âm + 24 phụ âm), hội thoại với AI 6 chủ đề (Pollinations / Gemini / Groq); câu trả lời soạn sẵn khi AI ngoại tuyến được gắn nhãn rõ ràng |
+| Kiểm tra | Bài kiểm tra cuối khóa 30 câu theo mục tiêu (`finalTestFor`), quy đổi thang CEFR, lịch sử và thống kê kỹ năng |
 | Tài khoản | Đăng ký, đăng nhập, **quên mật khẩu**, **xác thực email**, **đổi mật khẩu**, **xóa tài khoản** |
 | Cá nhân | Mục tiêu học, nhắc học hằng ngày (Android và iOS), thống kê, bảng xếp hạng |
 | Quyền riêng tư | Chính sách quyền riêng tư trong app; bật/tắt báo cáo lỗi, bật/tắt lưu hội thoại AI lên đám mây |
@@ -51,8 +51,8 @@ flowchart LR
 | Tầng | File chính | Nhiệm vụ |
 |---|---|---|
 | Giao diện | `lib/screens`, `lib/widgets` | Màn hình, widget dùng lại, nhãn trợ năng |
-| Dữ liệu cục bộ | `lib/database` | SQLite 14 bảng, migration v1→v4 |
-| Nội dung bài học | `lib/data/lesson_repository.dart`, `course_sync_service.dart` | Đọc bài từ SQLite; tải bài mới từ Firestore |
+| Dữ liệu cục bộ | `lib/database` | SQLite 14 bảng, migration v1→v5 (`tienDoMucTieu`) |
+| Nội dung bài học | `lib/data/lesson_repository.dart`, `learning_tracks.dart`, `course_sync_service.dart` | Đọc 45 bài từ SQLite, 3 lộ trình × 25 bài; tải bài mới từ Firestore |
 | Đồng bộ | `lib/firebase/firebase_service.dart`, `lib/data/merge.dart`, `lib/services/history_sync_service.dart` | Hồ sơ, sổ từ vựng, lịch sử |
 | Tài khoản | `lib/services/account_service.dart`, `lib/core/password_hasher.dart` | Quên/đổi mật khẩu, xác thực, xóa tài khoản |
 | Theo dõi | `lib/services/telemetry_service.dart`, `crash_reporter.dart` | Báo cáo lỗi và sự kiện sử dụng (cần đồng ý) |
@@ -127,9 +127,7 @@ npm --prefix tool/rules_test install
 firebase emulators:exec --only firestore "npm --prefix tool/rules_test test"
 ```
 
-Bộ test: `widget_test` (logic học, băm mật khẩu), `auth_security_test` (đăng ký/đăng nhập, hợp nhất đồng bộ),
-`lesson_repository_test` (đọc bài từ SQLite, cập nhật bài), `account_sync_telemetry_test` (đổi mật khẩu, xóa tài khoản,
-hàng đợi lịch sử, theo dõi lỗi), `cloud_sync_test`, `upgrade_test`, `expansion_test`, `firebase_ai_test`, và test Rules.
+Bộ test tự động (12 tệp, 85 test case): `widget_test`, `upgrade_test`, `firebase_ai_test`, `expansion_test`, `cloud_sync_test`, `placement_test`, `auth_security_test`, `account_sync_telemetry_test`, `lesson_repository_test`, `leaderboard_limit_test`, `learning_tracks_test`, `xp_guard_test` và bộ test Firestore Rules (`tool/rules_test`).
 
 ### Đóng gói cho Android và iPhone (iOS)
 
@@ -147,15 +145,20 @@ hàng đợi lịch sử, theo dõi lỗi), `cloud_sync_test`, `upgrade_test`, `
   GitHub Actions (ký bằng Sideloadly).
 - Đã chuẩn bị cho iOS: quyền micro và nhận diện giọng nói trong `Info.plist`, thông báo nhắc học (Darwin), `AppDelegate`.
 
-## 6. Phân công thành viên
+- **Phân phối thử nghiệm iOS (Apple TestFlight):** Bản beta **PIP Học tiếng anh HUIT** (iOS 15.0+, `Internal Group: PIP`), cài trực tiếp qua TestFlight tại https://testflight.apple.com/join/NHtzCfYy không cần cáp hay máy Mac.
 
-| Thành viên | MSSV | Nhiệm vụ | Đóng góp chính |
+## 6. Phân công thành viên (Nhóm 09 – Lớp 15DHTH01 – Đề tài 19)
+
+**Trường Đại học Công Thương TP.HCM (HUIT)** · Khoa Công nghệ thông tin · GVHD: **ThS. Đinh Thị Tâm**
+
+| Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| [Họ tên] | [MSSV] | [Nhóm trưởng · ...] | [...] |
-| [Họ tên] | [MSSV] | [...] | [...] |
-| [Họ tên] | [MSSV] | [...] | [...] |
+| **Huỳnh Quốc Huy** | `2001240170` | Nhóm trưởng · Flutter, Audio/Speech & Đóng gói | Khung kiến trúc Flutter, `AppState`, TTS/STT/Haptic/Local Notification, `XpGuard`, lộ trình 3 mục tiêu, bộ kiểm thử tự động & đóng gói iOS TestFlight |
+| **Phạm Hữu Hiệu** | `2001240138` | Khảo sát yêu cầu & Mô hình hóa | Khảo sát nghiệp vụ, đặc tả yêu cầu FR01–FR10 & NFR01–NFR05, mô hình hóa Use Case và rà soát ngân hàng 45 bài học / IPA |
+| **Nguyễn Tuấn Khang** | `2001240193` | CSDL 14 bảng, Data Layer & Đồng bộ Cloud | Thiết kế CSDL SQLite 14 bảng chuẩn hóa 3NF (v1→v5), `DatabaseHelper`, đồng bộ 2 chiều Cloud Firestore, hàng đợi Outbox, `firestore.rules` và sơ đồ hệ thống (ERD, Class Diagram) |
+| **Đoàn Tô Gia Bảo** | `2001240026` | Thiết kế UI/UX Figma & Trình bày | Thiết kế wireframe và giao diện đa màn hình trên Figma, hoàn thiện trải nghiệm người dùng và biên soạn slide thuyết trình |
 
-Minh chứng làm việc nhóm: lịch sử commit Git của từng thành viên, bảng công việc (Trello/Nhật ký) — bổ sung liên kết tại đây.
+Minh chứng làm việc nhóm: lịch sử commit/merge Git của từng thành viên trên các nhánh `main`, `Khang`, `Hieu`, `Bao` và nhật ký tiến độ Tuần 1–11 trong báo cáo đồ án.
 
 ## 7. Hạn chế và hướng phát triển
 
@@ -164,5 +167,5 @@ Minh chứng làm việc nhóm: lịch sử commit Git của từng thành viên
 - Crashlytics chỉ có trên Android và iOS; trên web chỉ ghi lỗi vào Firestore. Chưa dùng Firebase Analytics.
 - Trạng thái ứng dụng vẫn do `RootScreen` giữ; hướng phát triển: Provider/Riverpod để tự lưu khi state thay đổi.
 - `FirebaseService` còn khá lớn (đăng ký/đăng nhập/đồng bộ hồ sơ); hướng phát triển: tách thành `AuthService` và `SyncService`.
-- Chưa có chế độ tối và đa ngôn ngữ chuẩn `.arb`; nội dung mới có 30 bài (A1–A2), cần mở rộng lên B1 và bài kiểm tra đầu vào.
+- Chưa có chế độ tối và đa ngôn ngữ chuẩn `.arb`; nội dung hiện có 45 bài (A1–A2), cần mở rộng lên trình độ B1+.
 - Chưa có integration test chạy trên thiết bị cho luồng học một bài hoàn chỉnh.
